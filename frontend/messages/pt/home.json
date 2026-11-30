@@ -73,6 +73,13 @@
   },
   "captions": "Legendas",
   "noCaptions": "Sem legendas",
+  "postLanguage": {
+    "title": "Idioma da publicação",
+    "auto": "Igual ao vídeo",
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "hint": "O título, a descrição e as hashtags de cada clipe são escritos neste idioma. O título dentro do vídeo não muda."
+  },
   "broll": "B-roll",
   "brollHint": "Adiciona imagens de banco do Pexels quando quem fala cita algo que dá para mostrar",
   "cleanup": "Limpeza",

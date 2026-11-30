@@ -3,6 +3,8 @@ import { isWorkflow, type Workflow, type WorkflowSettingValue } from "@/lib/work
 
 export const OUTPUT_FORMATS = ["vertical", "vertical_fit", "vertical_pan", "vertical_split", "original"] as const;
 export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
+export const POST_LANGUAGES = ["auto", "id", "en"] as const;
+export type PostLanguage = (typeof POST_LANGUAGES)[number];
 export const LENGTH_WORKFLOWS = ["series", "recap", "trailer"] as const;
 export type LengthWorkflow = (typeof LENGTH_WORKFLOWS)[number];
 
@@ -17,6 +19,7 @@ export type CreateSettings = {
   pauseThresholdMs?: number;
   removeFillerWords?: boolean;
   filteredWords?: string;
+  postLanguage?: PostLanguage;
   lengths?: Partial<Record<LengthWorkflow, ClipLength>>;
   advanced?: Partial<Record<Workflow, Record<string, WorkflowSettingValue>>>;
 };
@@ -41,6 +44,7 @@ export function parseCreateSettings(value: unknown): CreateSettings {
   if (typeof value.pauseThresholdMs === "number" && Number.isInteger(value.pauseThresholdMs) && value.pauseThresholdMs >= 250 && value.pauseThresholdMs <= 3000) parsed.pauseThresholdMs = value.pauseThresholdMs;
   if (typeof value.removeFillerWords === "boolean") parsed.removeFillerWords = value.removeFillerWords;
   if (typeof value.filteredWords === "string" && value.filteredWords.length <= 2000) parsed.filteredWords = value.filteredWords;
+  if (POST_LANGUAGES.includes(value.postLanguage as PostLanguage)) parsed.postLanguage = value.postLanguage as PostLanguage;
   if (isRecord(value.lengths)) {
     const lengths: CreateSettings["lengths"] = {};
     for (const workflow of LENGTH_WORKFLOWS) {

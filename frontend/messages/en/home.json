@@ -73,6 +73,13 @@
   },
   "captions": "Captions",
   "noCaptions": "No captions",
+  "postLanguage": {
+    "title": "Post language",
+    "auto": "Same as video",
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "hint": "The title, description and hashtags for each clip are written in this language. The title on the video itself is not changed."
+  },
   "broll": "B-roll",
   "brollHint": "Adds stock footage from Pexels where the speaker names something you can show",
   "cleanup": "Cleanup",

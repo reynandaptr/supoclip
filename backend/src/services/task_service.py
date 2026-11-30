@@ -12,6 +12,7 @@ from pathlib import Path
 import asyncio
 import copy
 import json
+import time
 import hashlib
 from time import perf_counter
 
@@ -54,7 +55,8 @@ from ..ai import TRANSCRIPT_ANALYSIS_CACHE_VERSION
 from ..clip_source_map import load_clip_caption_settings, normalize_source_ranges, source_range_bounds
 from ..media.timeline import seconds_to_mmss
 from ..workflows.boundaries import cleanup_key
-from ..workflows.contracts import OUTLINE_VERSION, WorkflowSpec, workflow_spec_from_task
+from ..workflows.contracts import OUTLINE_VERSION, WorkflowOptions, WorkflowSpec, workflow_spec_from_task
+from ..post_text import generate_post_text
 from ..workflows.errors import WorkflowError
 from ..webhooks.service import WebhookService
 from ..media_storage import MediaStorage, media_work
@@ -360,6 +362,7 @@ class TaskService(ClipEditingMixin):
         workflow: str = "highlights",
         workflow_options: Optional[Dict[str, Any]] = None,
         idempotency: Optional[tuple[str, str]] = None,
+        post_language: str = "auto",
     ) -> str:
         """
         Create a new task with associated source.
@@ -424,6 +427,7 @@ class TaskService(ClipEditingMixin):
                 charge_minutes=self.config.monetization_enabled,
                 workflow=workflow,
                 workflow_options=workflow_options,
+                post_language=post_language,
                 **({"idempotency": idempotency} if idempotency else {}),
             )
         except TaskIdempotencyReplay:
@@ -481,6 +485,59 @@ class TaskService(ClipEditingMixin):
             )
         except Exception as exc:  # the worker can still resolve everything itself
             logger.warning("Could not seed stream source details: %s", exc)
+
+    async def _write_post_text(
+        self,
+        task: Dict[str, Any],
+        clip_ids: list,
+        progress_callback: Optional[Callable] = None,
+    ) -> None:
+        """Generate and store title/description/hashtags for the clips of this run.
+
+        Best effort: any failure is logged (type only) and completion continues.
+        """
+        task_id = task.get("id")
+        started = time.monotonic()
+        try:
+            if progress_callback:
+                await progress_callback(99, "Writing post text…", "processing")
+            wanted = {str(c) for c in clip_ids}
+            clips = [
+                {**c, "id": str(c["id"])}
+                for c in await self.clip_repo.get_clips_by_task(self.db, task_id)
+                if str(c["id"]) in wanted
+            ]
+            if not clips:
+                return
+            instructions = WorkflowOptions.from_json(task.get("workflow_options")).instructions
+            results = await generate_post_text(
+                clips,
+                language=task.get("post_language") or "auto",
+                instructions=instructions or None,
+                source_title=task.get("source_title"),
+            )
+            for clip_id, (title, description, hashtags) in results.items():
+                await self.clip_repo.update_clip_post_text(
+                    self.db, clip_id, title, description, hashtags
+                )
+            logger.info(
+                "Post text for task %s: sent=%d written=%d elapsed=%.1fs",
+                task_id,
+                len(clips),
+                len(results),
+                time.monotonic() - started,
+            )
+        except Exception as exc:
+            logger.warning(
+                "Post text skipped for task %s (%s) elapsed=%.1fs",
+                task_id,
+                type(exc).__name__,
+                time.monotonic() - started,
+            )
+            try:
+                await self.db.rollback()
+            except Exception:
+                logger.warning("Post text rollback failed for task %s", task_id)
 
     @exclusive_task_run
     @media_work
@@ -944,6 +1001,10 @@ class TaskService(ClipEditingMixin):
                     await self.task_repo.save_workflow_plan(self.db, task_id, workflow_plan)
 
             # A cancellation committed after the final render must win over completion.
+            await check_cancelled()
+            await self._write_post_text(
+                {**task_row, "id": task_id}, clip_ids, progress_callback=progress_callback
+            )
             await check_cancelled()
             completed = await self.task_repo.update_task_status(
                 self.db,

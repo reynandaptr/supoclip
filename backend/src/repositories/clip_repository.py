@@ -416,6 +416,23 @@ class ClipRepository:
         await commit_unless_editing(db)
 
     @staticmethod
+    async def update_clip_post_text(
+        db: AsyncSession, clip_id: str, title: str, description: str, hashtags: str
+    ) -> None:
+        """Store the generated post text for a clip."""
+        await db.execute(sa_text(
+            """
+            UPDATE generated_clips
+            SET post_title = :title,
+                post_description = :description,
+                post_hashtags = :hashtags,
+                updated_at = NOW()
+            WHERE id = :clip_id
+            """
+        ), {"clip_id": clip_id, "title": title, "description": description, "hashtags": hashtags})
+        await commit_unless_editing(db)
+
+    @staticmethod
     async def make_room_for_clip(db: AsyncSession, task_id: str, clip_order: int) -> None:
         """Shift following clips without colliding with the unique order key."""
         result = await db.execute(

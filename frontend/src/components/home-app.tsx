@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  AlertCircle, ArrowRight, ArrowUp, Captions, CaptionsOff, Check, ChevronDown, Clapperboard, Crop, FileVideo, SlidersHorizontal,
+  AlertCircle, ArrowRight, ArrowUp, Captions, CaptionsOff, Check, ChevronDown, Clapperboard, Crop, FileVideo, Languages, SlidersHorizontal,
   Info, ListOrdered, Loader2, MessageSquareText, Timer, Paperclip, Sparkles, Target, Upload, Link2, Wand2, X,
 } from "lucide-react";
 import { CaptionSizeControl } from "@/components/caption-size-control";
 import { ComposerSettings } from "@/components/composer-settings";
 import { FeatureTourHost } from "@/components/feature-tour";
-import { OUTPUT_FORMATS, parseCreateSettings, type CreateSettings, type LengthWorkflow, type OutputFormat } from "@/lib/create-settings";
+import { OUTPUT_FORMATS, parseCreateSettings, POST_LANGUAGES, type CreateSettings, type LengthWorkflow, type OutputFormat, type PostLanguage } from "@/lib/create-settings";
 import { VideoSourceIcon } from "@/components/video-source-icon";
 import { availableWorkflows, useWorkflowsInfo, WorkflowPicker } from "@/components/workflow-picker";
 import { changedSettings, invalidSetting, WorkflowAdvancedSettings, type AdvancedValues } from "@/components/workflow-advanced";
@@ -161,6 +161,7 @@ export default function HomeApp() {
   const fontUploadInputRef = useRef<HTMLInputElement | null>(null);
 
   const [captionTemplate, setCaptionTemplate] = useState("default");
+  const [postLanguage, setPostLanguage] = useState<PostLanguage>("auto");
   const [availableTemplates, setAvailableTemplates] = useState<CaptionTemplate[]>([]);
   const [outputFormat, setOutputFormat] = useState<OutputFormat>("vertical");
   const [clipLength, setClipLength] = useState<ClipLength>("auto");
@@ -303,6 +304,7 @@ export default function HomeApp() {
     unlessChanged(setPauseThresholdMs, "1200", saved.pauseThresholdMs === undefined ? undefined : String(saved.pauseThresholdMs));
     unlessChanged(setRemoveFillerWords, true, saved.removeFillerWords);
     unlessChanged(setFilteredWords, "", saved.filteredWords);
+    unlessChanged<PostLanguage>(setPostLanguage, "auto", saved.postLanguage);
     if (saved.lengths) setWorkflowLengths((current) => ({ ...saved.lengths, ...current }));
     if (saved.advanced) setAdvancedByWorkflow((current) => ({ ...saved.advanced, ...current }));
     setSettingsLoaded(true);
@@ -321,6 +323,7 @@ export default function HomeApp() {
     setPauseThresholdMs("1200");
     setRemoveFillerWords(true);
     setFilteredWords("");
+    setPostLanguage("auto");
     setWorkflowLengths({});
     setAdvancedByWorkflow({});
   }
@@ -641,6 +644,7 @@ export default function HomeApp() {
     ...(activeWorkflow === "series" ? [t("parts.picker", { value: partLabel })] : []),
     addSubtitles ? `${t("captions")}: ${captionSummary}` : captionSummary,
     t(`framingOptions.${outputFormat}.label`),
+    ...(postLanguage !== "auto" ? [t(`postLanguage.${postLanguage}`)] : []),
   ].join(" · ");
   // Cleanup is on by default, so it isn't counted as a change here; its own section shows what's on.
   const changedCount = advancedCount + (includeBroll ? 1 : 0);
@@ -657,6 +661,7 @@ export default function HomeApp() {
       cutLongPauses,
       removeFillerWords,
       filteredWords,
+      postLanguage,
       lengths: workflowLengths,
       advanced: Object.fromEntries(Object.entries(advancedByWorkflow).map(([id, values]) => {
         const schema = workflowsInfo?.workflows.find((entry) => entry.id === id)?.settings;
@@ -784,6 +789,7 @@ export default function HomeApp() {
         pause_threshold_ms: normalizedPauseThreshold,
         remove_filler_words: removeFillerWords,
         filtered_words: normalizedFilteredWords,
+        post_language: postLanguage,
       };
       // Plain highlights without instructions sends exactly the request it always has.
       const options: WorkflowOptions = {};
@@ -1271,6 +1277,20 @@ export default function HomeApp() {
                       </button>
                     ))}
                   </div>
+                    </>
+                  ) },
+                  { id: "postLanguage", label: t("postLanguage.title"), icon: <Languages />, value: postLanguage === "auto" ? t("postLanguage.auto") : t(`postLanguage.${postLanguage}`), content: (
+                    <>
+                  <p className="mb-2 text-sm font-medium">{t("postLanguage.title")}</p>
+                  <div role="radiogroup" aria-label={t("postLanguage.title")} className="grid gap-1">
+                    {POST_LANGUAGES.map((id) => (
+                      <button type="button" role="radio" aria-checked={postLanguage === id} disabled={controlsDisabled} key={id} onClick={() => setPostLanguage(id)} className={cn("flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-muted disabled:opacity-50", postLanguage === id && "bg-muted")}>
+                        <span>{t(`postLanguage.${id}`)}</span>
+                        {postLanguage === id && <Check className="size-4" />}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">{t("postLanguage.hint")}</p>
                     </>
                   ) },
                   { id: "cleanup", label: t("cleanup"), icon: <Wand2 />, count: cleanupCount, content: (

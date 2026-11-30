@@ -61,13 +61,18 @@ that are current when they are sent, not the ones at enqueue time. **Remove** de
       "virality_score": 87,
       "workflow_role": null,
       "part_number": null,
+      "post_title": "The mistake everyone makes",
+      "post_description": "Why most people get this wrong and what to do instead.",
+      "post_hashtags": "#tips #mistakes #learn",
       "download_url": "https://api.example.com/tasks/5a1f0c7e-0d2b-4f55-8f4e-3a2b9c6d7e11/clips/c3d9a1b2-7e4f-4a60-b1c2-9d8e7f6a5b43/file?download=true"
     }
   ]
 }
 ```
 
-Clips are ordered by `order`. `task.url` points at the web app,
+Clips are ordered by `order`. `post_title`, `post_description` and `post_hashtags` are the
+generated post text for the clip (`post_hashtags` is one space-separated string), and are `null`
+when none was generated. `post_hashtags` can be an empty string when no usable tags remain. Payloads from an older worker omit the three keys entirely, so treat a missing key as `null`. `task.url` points at the web app,
 `download_url` at the API (`PUBLIC_API_URL`). The `webhook.test` body is
 `{"event": "webhook.test", "delivery_id": "...", "created_at": "...", "message": "SupoClip webhook test"}`.
 

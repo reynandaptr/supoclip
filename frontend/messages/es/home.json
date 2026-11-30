@@ -73,6 +73,13 @@
   },
   "captions": "Subtítulos",
   "noCaptions": "Sin subtítulos",
+  "postLanguage": {
+    "title": "Idioma de la publicación",
+    "auto": "Igual que el video",
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "hint": "El título, la descripción y los hashtags de cada clip se escriben en este idioma. El título dentro del video no cambia."
+  },
   "broll": "B-roll",
   "brollHint": "Añade metraje de archivo de Pexels cuando se menciona algo que se puede mostrar",
   "cleanup": "Limpieza",

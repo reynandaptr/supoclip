@@ -73,6 +73,13 @@
   },
   "captions": "字幕",
   "noCaptions": "无字幕",
+  "postLanguage": {
+    "title": "发布语言",
+    "auto": "与视频相同",
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "hint": "每个片段的标题、描述和话题标签将使用此语言撰写。视频内的标题不会改变。"
+  },
   "broll": "B-roll 素材",
   "brollHint": "在说话者提到可展示的事物时，自动插入 Pexels 素材视频",
   "cleanup": "清理",
