@@ -166,6 +166,10 @@ class Config:
         self.redis_password = self._get_optional_env("REDIS_PASSWORD")
 
         # Fail-safe: queued tasks should not stay queued forever
+        # How long a queued job stays valid before arq drops it unstarted. 0 keeps
+        # arq's default (one day). Raise it when the only video worker is often
+        # offline (a home machine), so jobs wait for it instead of expiring.
+        self.job_expires_seconds = max(int(os.getenv("JOB_EXPIRES_SECONDS", "0") or 0), 0)
         self.queued_task_timeout_seconds = int(
             os.getenv("QUEUED_TASK_TIMEOUT_SECONDS", "180")
         )

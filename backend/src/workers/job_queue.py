@@ -63,6 +63,10 @@ class JobQueue:
         """
         pool = await cls.get_pool()
         queue_name = kwargs.pop("_queue_name", DEFAULT_QUEUE_NAME)
+        if "_expires" not in kwargs:
+            expires = get_config().job_expires_seconds
+            if expires > 0:
+                kwargs["_expires"] = expires
         job = await pool.enqueue_job(
             function_name, *args, _queue_name=queue_name, **kwargs
         )
