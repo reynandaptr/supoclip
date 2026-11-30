@@ -6,7 +6,7 @@ Add a line here when a pull request changes something a user can see. Use **New*
 
 ## 2026-12-01
 
-- **New:** Each clip now gets a ready-to-post title, description and hashtags, written when the task finishes. Pick the Post language (Auto, Bahasa Indonesia or English) when creating a task; the text also appears in the webhook.
+- **New:** Each clip now gets a ready-to-post title, description and hashtags, written when the task finishes. Pick the Post language (Same as video, Bahasa Indonesia or English) when creating a task; the text is also sent in the webhook. ([#5](https://github.com/reynandaptr/supoclip/pull/5))
 
 ## 2026-11-18
 
