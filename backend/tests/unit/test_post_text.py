@@ -107,3 +107,10 @@ async def test_generate_times_out(monkeypatch):
     monkeypatch.setattr(post_text, "POST_TEXT_TIMEOUT_SECONDS", 0.01)
     with pytest.raises(TimeoutError):
         await generate_post_text(CLIPS, language="en", instructions=None, source_title=None)
+
+
+def test_prompt_keeps_part_number_out_of_titles():
+    rule = 'Don\'t put the part number (e.g. "Part 2", "Bagian 2") in the title; it is added automatically.'
+    prompt = build_post_text_prompt(CLIPS, language="id", instructions=None, source_title=None)
+    assert rule in prompt
+    assert prompt.index(rule) < prompt.index("Language rule:")

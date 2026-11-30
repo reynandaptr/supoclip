@@ -93,6 +93,7 @@ def build_post_text_prompt(
         "For each clip return: clip_id (copied exactly), title (max 100 characters, no # sign), "
         "description (max 600 characters, no hashtags), hashtags (3 to 8, each a single word "
         "with letters, digits or underscore only).",
+        "Don't put the part number (e.g. \"Part 2\", \"Bagian 2\") in the title; it is added automatically.",
         "Return exactly one entry per clip.",
     ]
     if source_title:
