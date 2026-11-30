@@ -40,6 +40,7 @@ class TaskRepository:
         workflow: str = "highlights",
         workflow_options: Optional[Dict[str, Any]] = None,
         idempotency: Optional[tuple[str, str]] = None,
+        post_language: str = "auto",
     ) -> str:
         """Create a new task and return its ID.
 
@@ -61,9 +62,10 @@ class TaskRepository:
             "include_broll": include_broll,
             "processing_mode": processing_mode,
             "source_duration_seconds": source_duration_seconds,
+            "post_language": post_language,
         }
         try:
-            if workflow == "highlights" and not workflow_options:
+            if workflow == "highlights" and not workflow_options and post_language == "auto":
                 # Plain highlights rely on the column defaults, so the insert is
                 # unchanged and still works before the workflows migration.
                 result = await db.execute(
@@ -89,12 +91,12 @@ class TaskRepository:
                         INSERT INTO tasks (
                             id, user_id, source_id, status, font_family, font_size, font_color,
                             caption_template, include_broll, processing_mode,
-                            source_duration_seconds, workflow, workflow_options, created_at, updated_at
+                            source_duration_seconds, post_language, workflow, workflow_options, created_at, updated_at
                         )
                         VALUES (
                             :task_id, :user_id, :source_id, :status, :font_family, :font_size, :font_color,
                             :caption_template, :include_broll, :processing_mode,
-                            :source_duration_seconds, :workflow, CAST(:workflow_options AS JSONB), NOW(), NOW()
+                            :source_duration_seconds, :post_language, :workflow, CAST(:workflow_options AS JSONB), NOW(), NOW()
                         )
                         RETURNING id
                     """),

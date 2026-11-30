@@ -360,6 +360,7 @@ class TaskService(ClipEditingMixin):
         workflow: str = "highlights",
         workflow_options: Optional[Dict[str, Any]] = None,
         idempotency: Optional[tuple[str, str]] = None,
+        post_language: str = "auto",
     ) -> str:
         """
         Create a new task with associated source.
@@ -424,6 +425,7 @@ class TaskService(ClipEditingMixin):
                 charge_minutes=self.config.monetization_enabled,
                 workflow=workflow,
                 workflow_options=workflow_options,
+                post_language=post_language,
                 **({"idempotency": idempotency} if idempotency else {}),
             )
         except TaskIdempotencyReplay:

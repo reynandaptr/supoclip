@@ -22,6 +22,7 @@ import asyncio
 from datetime import datetime, timezone
 import hashlib
 import time
+from ...post_text import normalize_post_language
 from ...utils.async_helpers import run_in_thread
 from ... import clip_archive
 
@@ -665,6 +666,10 @@ async def _create_task(request: Request, db: AsyncSession, attempt: SourceAttemp
     font_size = _normalize_font_size(font_options.get("font_size"))
     font_color = _normalize_font_color(font_options.get("font_color"))
     caption_template = data.get("caption_template", "default")
+    try:
+        post_language = normalize_post_language(data.get("post_language"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
     include_broll = data.get("include_broll") is True
     runtime_config = get_config()
     processing_mode = data.get(
@@ -709,6 +714,8 @@ async def _create_task(request: Request, db: AsyncSession, attempt: SourceAttemp
         "clip_length": clip_length,
         "cleanup_settings": cleanup_settings,
     }
+    if post_language != "auto":
+        upload_options["post_language"] = post_language
     if not workflow_spec.legacy:
         # Plain highlights keep their existing key. The key is a hash, so topic
         # and instructions never leave the process.
@@ -815,6 +822,7 @@ async def _create_task(request: Request, db: AsyncSession, attempt: SourceAttemp
                         font_size=font_size,
                         font_color=font_color,
                         caption_template=caption_template,
+                        post_language=post_language,
                         include_broll=include_broll,
                         processing_mode=processing_mode,
                         source_duration_seconds=math.ceil(duration_seconds),
