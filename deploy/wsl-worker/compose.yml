@@ -16,9 +16,10 @@ services:
     # The video worker only; the scheduler runs on the VPS.
     command: [".venv/bin/python", "-m", "src.workers.run_workers"]
     gpus: all
+    # Normal env-file parsing, so values copied from Dokploy's .env with quotes
+    # ("18000") arrive without them.
     env_file:
       - path: ${WORKER_ENV_FILE:-${HOME}/.config/supoclip/worker.env}
-        format: raw
     environment:
       PYTHONPATH: /app
       PYTHONUNBUFFERED: "1"
@@ -29,6 +30,8 @@ services:
       REDIS_HOST: ${WORKER_REDIS_HOST:-100.98.156.81}
       REDIS_PORT: ${WORKER_REDIS_PORT:-16379}
       EMBED_CRON_WORKER: "0"
+      # Must match the VPS: deferred jobs the worker re-queues keep the same lifetime.
+      JOB_EXPIRES_SECONDS: ${JOB_EXPIRES_SECONDS:-604800}
       TRANSCRIPTION_PROVIDER: whisper
       WHISPER_MODEL_SIZE: ${WHISPER_MODEL_SIZE:-turbo}
     volumes:

@@ -7,7 +7,21 @@ bucket and PostgreSQL. It reaches the VPS's PostgreSQL and Redis over Tailscale
 `deploy/dokploy/README.md`). It needs nothing else from the VPS (`docs/render-worker.md`).
 
 When the PC is off, generations, studio preparations and exports wait in the queue and start once
-the worker is back. Browsing and playback keep working.
+the worker is back, for up to `JOB_EXPIRES_SECONDS` (seven days in both compose files). A job that
+waits longer expires and its task asks for a retry. Browsing and playback keep working.
+
+To keep the worker off for a while (for example during work hours), stop the update timer first, or
+it starts the worker again within five minutes:
+
+```sh
+systemctl --user stop supoclip-worker-update.timer
+docker compose --env-file ~/.config/supoclip/worker-compose.env -f deploy/wsl-worker/compose.yml stop -t 60 worker
+# later
+docker compose --env-file ~/.config/supoclip/worker-compose.env -f deploy/wsl-worker/compose.yml up -d
+systemctl --user start supoclip-worker-update.timer
+```
+
+A job cut off by the stop is retried when the worker is back.
 
 ## Requirements
 

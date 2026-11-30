@@ -111,6 +111,12 @@ See [Task-completed webhook](webhooks.md).
 | `PUBLIC_API_URL` | `http://localhost:8000` | Public API base URL used to build clip `download_url` links in webhook payloads |
 | `WEBHOOK_ALLOW_PRIVATE_TARGETS` | `true` | `false` requires `https` and rejects loopback/private/link-local targets |
 
+## Job Queue Settings
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `JOB_EXPIRES_SECONDS` | `0` (arq default: one day) | How long a queued job may wait for a worker before arq drops it unstarted; the task then turns into an error. Raise it (for example `604800`, seven days) when the only video worker is a machine that is often off ([render-worker.md](render-worker.md)). Set the same value on the API and every worker. |
+
 ## Clip Edit Settings
 
 | Variable | Default | Purpose |
