@@ -54,6 +54,9 @@ def build_task_completed_payload(
                 "virality_score": clip.get("virality_score"),
                 "workflow_role": clip.get("workflow_role"),
                 "part_number": clip.get("part_number"),
+                "post_title": clip.get("post_title"),
+                "post_description": clip.get("post_description"),
+                "post_hashtags": clip.get("post_hashtags"),
                 "download_url": f"{api}/tasks/{task_id}/clips/{clip['id']}/file?download=true",
             }
             for clip in clips

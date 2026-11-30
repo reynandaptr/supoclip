@@ -106,6 +106,10 @@ CREATE TABLE tasks (
     workflow_options JSONB NOT NULL DEFAULT '{}'::jsonb,
     workflow_plan JSONB,
 
+    -- Language of the generated post text (auto follows the transcript)
+    post_language VARCHAR(8) NOT NULL DEFAULT 'auto'
+        CONSTRAINT tasks_post_language_check CHECK (post_language IN ('auto', 'id', 'en')),
+
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -132,6 +136,11 @@ CREATE TABLE generated_clips (
     shareability_score INTEGER DEFAULT 0,
     hook_type VARCHAR(50),
     hook_title VARCHAR(200),         -- AI-written on-screen headline
+
+    -- AI-written post text sent in the task.completed webhook
+    post_title VARCHAR(120),
+    post_description TEXT,
+    post_hashtags TEXT,
 
     -- Workflow role (part, topic, recap, trailer), series part number, plan metadata
     workflow_role VARCHAR(20),

@@ -163,7 +163,8 @@ class WebhookRepository:
             text(
                 """
                 SELECT id, clip_order, hook_title, text, start_time, end_time, duration,
-                       virality_score, workflow_role, part_number
+                       virality_score, workflow_role, part_number,
+                       post_title, post_description, post_hashtags
                 FROM generated_clips
                 WHERE task_id = :task_id
                 ORDER BY clip_order, created_at
