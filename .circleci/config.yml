@@ -15,9 +15,9 @@ executors:
       image: ubuntu-2404:current
       docker_layer_caching: true
     working_directory: ~/supoclip
-  shell:
-    docker:
-      - image: cimg/base:current
+  tailnet:
+    machine:
+      image: ubuntu-2404:current
 
 commands:
   notify-slack:
@@ -102,17 +102,51 @@ jobs:
               .
       - notify-slack
 
+  # Dokploy answers only on the tailnet (DOKPLOY_URL), so the job joins it with an ephemeral
+  # key first, the same way reynandaptr/bks-core deploys.
   deploy:
-    executor: shell
+    executor: tailnet
     steps:
+      - run:
+          name: Join tailnet
+          command: |
+            set -euo pipefail
+            if [ -z "${TS_OAUTH_SECRET:-}" ]; then
+              echo "TS_OAUTH_SECRET is empty" >&2
+              exit 1
+            fi
+            curl -fsSL https://tailscale.com/install.sh | sh
+            sudo tailscale up \
+              --authkey="${TS_OAUTH_SECRET}?ephemeral=true&preauthorized=true" \
+              --advertise-tags=tag:ci \
+              --hostname="circleci-${CIRCLE_PROJECT_REPONAME}-${CIRCLE_BUILD_NUM}"
+            # Wait until Dokploy answers over the tailnet (DNS + route ready).
+            for i in $(seq 1 15); do
+              if curl -fsS -o /dev/null --max-time 5 "$DOKPLOY_URL"; then
+                echo "Dokploy reachable at $DOKPLOY_URL"
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "Dokploy not reachable at $DOKPLOY_URL over the tailnet" >&2
+            tailscale status >&2 || true
+            exit 1
       - run:
           name: Trigger Dokploy compose deploy
           command: |
             set -euo pipefail
+            if [ -z "${DOKPLOY_COMPOSE_ID:-}" ]; then
+              echo "DOKPLOY_COMPOSE_ID is empty: set it in this project's production context" >&2
+              exit 1
+            fi
             curl -fsS -X POST "${DOKPLOY_URL%/}/api/compose.deploy" \
               -H "x-api-key: $DOKPLOY_API_KEY" \
               -H "Content-Type: application/json" \
               -d "{\"composeId\":\"$DOKPLOY_COMPOSE_ID\"}"
+      - run:
+          name: Leave tailnet
+          when: always
+          command: sudo tailscale logout || true
       - notify-slack
 
 workflows:
