@@ -15,6 +15,7 @@ POST_TEXT_TIMEOUT_SECONDS = 60
 MAX_TITLE_CHARS = 100
 MAX_DESCRIPTION_CHARS = 600
 MAX_HASHTAGS = 8
+MAX_HASHTAG_CHARS = 50
 
 POST_LANGUAGES = ("auto", "id", "en")
 
@@ -52,6 +53,7 @@ def normalize_hashtags(tags: list[str]) -> str:
     out: list[str] = []
     for tag in tags:
         word = "".join(ch for ch in str(tag) if ch.isalnum() or ch == "_")
+        word = word[:MAX_HASHTAG_CHARS]
         if not word or word.lower() in seen:
             continue
         seen.add(word.lower())
@@ -99,10 +101,18 @@ def build_post_text_prompt(
         lines.append(f"Task instructions from the user: {instructions.strip()}")
     lines.append("Clips:")
     for clip in clips:
+        part = clip.get("part_number")
+        part_segment = f"part {part} | " if part is not None else ""
         lines.append(
-            f"- clip_id: {clip['id']} | part {clip.get('part_number')} | "
+            f"- clip_id: {clip['id']} | {part_segment}"
             f"{clip.get('duration')}s | hook: {clip.get('hook_title')}\n"
             f"  transcript: {clip.get('text')}"
+        )
+    if language in ("id", "en"):
+        lines.append(
+            f"Language rule: write every title, description and hashtag in "
+            f"{_LANGUAGE_RULES[language]} even if the instructions above ask for another "
+            "language; the instructions only steer content and tone."
         )
     return "\n".join(lines)
 

@@ -12,6 +12,7 @@ from pathlib import Path
 import asyncio
 import copy
 import json
+import time
 import hashlib
 from time import perf_counter
 
@@ -496,6 +497,7 @@ class TaskService(ClipEditingMixin):
         Best effort: any failure is logged (type only) and completion continues.
         """
         task_id = task.get("id")
+        started = time.monotonic()
         try:
             if progress_callback:
                 await progress_callback(99, "Writing post text…", "processing")
@@ -518,9 +520,19 @@ class TaskService(ClipEditingMixin):
                 await self.clip_repo.update_clip_post_text(
                     self.db, clip_id, title, description, hashtags
                 )
+            logger.info(
+                "Post text for task %s: sent=%d written=%d elapsed=%.1fs",
+                task_id,
+                len(clips),
+                len(results),
+                time.monotonic() - started,
+            )
         except Exception as exc:
             logger.warning(
-                "Post text skipped for task %s (%s)", task_id, type(exc).__name__
+                "Post text skipped for task %s (%s) elapsed=%.1fs",
+                task_id,
+                type(exc).__name__,
+                time.monotonic() - started,
             )
             try:
                 await self.db.rollback()

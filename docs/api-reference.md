@@ -177,6 +177,10 @@ New optional fields on `POST /tasks/`:
 - `instructions`: free-text editorial guidance for any workflow, highlights
   included, up to 500 characters. It wins over `workflow_options.instructions`
   when both are set.
+- `post_language`: `auto` (default), `id` or `en`. Sets the language of the
+  generated post title, description and hashtags only; clip selection, hook
+  titles and captions are unaffected. Any other value is rejected with 422
+  `post_language must be auto, id or en`.
 
 Topic and instructions are normalized before they are measured or stored: line
 breaks unified, control characters, lone surrogates and invisible characters

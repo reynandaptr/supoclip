@@ -46,6 +46,38 @@ def test_prompt_mentions_language_and_clips():
     assert "the language the task instructions ask for, otherwise the transcript's language" in auto
 
 
+@pytest.mark.parametrize("lang,name", [("id", "Bahasa Indonesia"), ("en", "English")])
+def test_prompt_closing_language_rule_after_instructions(lang, name):
+    clips = [{"id": "c1", "hook_title": "H", "text": "halo", "duration": 30, "part_number": 1}]
+    prompt = build_post_text_prompt(
+        clips, language=lang, instructions="hook titles in other language", source_title=None
+    )
+    rule = f"Language rule: write every title, description and hashtag in {name}"
+    assert rule in prompt
+    assert prompt.index(rule) > prompt.index("hook titles in other language")
+    assert prompt.index(rule) > prompt.index("transcript: halo")
+
+
+def test_prompt_auto_has_no_closing_language_rule():
+    clips = [{"id": "c1", "hook_title": "H", "text": "halo", "duration": 30, "part_number": 1}]
+    prompt = build_post_text_prompt(clips, language="auto", instructions="x", source_title=None)
+    assert "Language rule:" not in prompt
+
+
+def test_prompt_omits_part_when_none():
+    clips = [{"id": "c1", "hook_title": "H", "text": "halo", "duration": 30, "part_number": None}]
+    prompt = build_post_text_prompt(clips, language="en", instructions=None, source_title=None)
+    assert "part None" not in prompt and "part" not in prompt.split("Clips:")[1]
+    clips[0]["part_number"] = 2
+    prompt = build_post_text_prompt(clips, language="en", instructions=None, source_title=None)
+    assert "part 2" in prompt
+
+
+def test_normalize_hashtags_caps_token_length():
+    out = normalize_hashtags(["a" * 300, "a" * 60])
+    assert out == "#" + "a" * 50
+
+
 class _FakeAgent:
     def __init__(self, items=None, delay=0):
         self.items, self.delay = items or [], delay

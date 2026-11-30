@@ -72,7 +72,7 @@ that are current when they are sent, not the ones at enqueue time. **Remove** de
 
 Clips are ordered by `order`. `post_title`, `post_description` and `post_hashtags` are the
 generated post text for the clip (`post_hashtags` is one space-separated string), and are `null`
-when none was generated. `task.url` points at the web app,
+when none was generated. `post_hashtags` can be an empty string when no usable tags remain. Payloads from an older worker omit the three keys entirely, so treat a missing key as `null`. `task.url` points at the web app,
 `download_url` at the API (`PUBLIC_API_URL`). The `webhook.test` body is
 `{"event": "webhook.test", "delivery_id": "...", "created_at": "...", "message": "SupoClip webhook test"}`.
 

@@ -582,7 +582,7 @@ class TaskRepository:
                     "top_virality_score": row.top_virality_score,
                     "cover_clip_id": row.cover_clip_id,
                     "workflow": getattr(row, "workflow", None) or "highlights",
-            "post_language": getattr(row, "post_language", None) or "auto",
+                    "post_language": getattr(row, "post_language", None) or "auto",
                     "workflow_title": plan.get("title"),
                     "part_count": (len(parts) if isinstance(parts, list) else 0) or None,
                     "created_at": row.created_at,
