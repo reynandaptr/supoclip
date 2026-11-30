@@ -64,3 +64,35 @@ async def test_write_post_text_reports_progress(monkeypatch):
     cb = AsyncMock()
     await service._write_post_text(TASK, ["a"], progress_callback=cb)
     cb.assert_awaited_once_with(99, "Writing post text…", "processing")
+
+
+def _row(**extra):
+    from types import SimpleNamespace
+    base = dict(
+        id="T1", user_id="u", source_id="s", source_title="x", source_type="youtube",
+        status="queued", generated_clips_ids=[], font_family="f", font_size=1,
+        font_color="#fff", created_at=None, updated_at=None,
+    )
+    base.update(extra)
+    return SimpleNamespace(**base)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("extra,expected", [({"post_language": "id"}, "id"), ({}, "auto")])
+async def test_get_task_by_id_returns_post_language(extra, expected):
+    from unittest.mock import MagicMock
+    from src.repositories.task_repository import TaskRepository
+
+    from contextlib import nullcontext
+
+    db = AsyncMock()
+    class _Ctx:
+        async def __aenter__(self): return None
+        async def __aexit__(self, *a): return False
+
+    db.begin_nested = lambda: _Ctx()
+    result = MagicMock()
+    result.fetchone.return_value = _row(**extra)
+    db.execute.return_value = result
+    task = await TaskRepository.get_task_by_id(db, "T1")
+    assert task["post_language"] == expected
