@@ -14,6 +14,7 @@ describe("parseCreateSettings", () => {
       pauseThresholdMs: 800,
       removeFillerWords: false,
       filteredWords: "um",
+      postLanguage: "id",
       lengths: { series: "long" },
       advanced: { trailer: { spoilers: "strict", target_seconds: 40, hook_title: false } },
     };
@@ -26,6 +27,7 @@ describe("parseCreateSettings", () => {
       topic: "secret",
       instructions: "secret",
       outputFormat: "square",
+      postLanguage: "fr",
       pauseThresholdMs: 10,
       filteredWords: "x".repeat(2001),
       lengths: { highlights: "long", recap: "huge" },

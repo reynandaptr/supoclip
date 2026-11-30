@@ -73,6 +73,13 @@
   },
   "captions": "Caption",
   "noCaptions": "Tanpa caption",
+  "postLanguage": {
+    "title": "Bahasa postingan",
+    "auto": "Sama dengan video",
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "hint": "Judul, deskripsi, dan hashtag tiap klip ditulis dalam bahasa ini. Judul di dalam video tidak berubah."
+  },
   "broll": "B-roll",
   "brollHint": "Menambahkan stok video dari Pexels saat pembicara menyebut sesuatu yang bisa ditampilkan",
   "cleanup": "Pembersihan",

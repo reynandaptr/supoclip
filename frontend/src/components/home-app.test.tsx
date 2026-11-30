@@ -63,7 +63,7 @@ const LINK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 // Exactly what the create screen sent before workflows existed.
 const LEGACY_KEYS = [
   "source", "font_options", "caption_template", "processing_mode", "output_format", "clip_length", "add_subtitles",
-  "include_broll", "cut_long_pauses", "pause_threshold_ms", "remove_filler_words", "filtered_words",
+  "include_broll", "cut_long_pauses", "pause_threshold_ms", "remove_filler_words", "filtered_words", "post_language",
 ];
 
 let workflowsResponse: () => Response | Promise<Response>;
@@ -339,6 +339,25 @@ describe("when workflows are enabled", () => {
     const body = await submit("Generate clips");
     expect(Object.keys(body)).toEqual(LEGACY_KEYS);
     expect(analytics.track).toHaveBeenCalledWith("task_created", expect.not.objectContaining({ workflow: expect.anything() }));
+  });
+
+  it("sends post_language auto by default and shows no language in the summary", async () => {
+    await renderHome();
+    fireEvent.change(urlInput(), { target: { value: LINK } });
+    expect(settingsChip()).not.toHaveTextContent("Bahasa Indonesia");
+    const body = await submit("Generate clips");
+    expect(body.post_language).toBe("auto");
+  });
+
+  it("sends the chosen post language and names it in the summary", async () => {
+    await renderHome();
+    fireEvent.change(urlInput(), { target: { value: LINK } });
+    openSection(/Post language/);
+    expect(screen.getByRole("radio", { name: /Same as video/ })).toHaveAttribute("aria-checked", "true");
+    pick(/Bahasa Indonesia/);
+    expect(settingsChip()).toHaveTextContent("Bahasa Indonesia");
+    const body = await submit("Generate clips");
+    expect(body.post_language).toBe("id");
   });
 
   it("adds instructions to highlights without naming a workflow", async () => {
